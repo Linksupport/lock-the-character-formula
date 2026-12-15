@@ -1,0 +1,43 @@
+import os
+import sys
+
+FORMULA = """CHARACTER-LOCK TEMPLATE (fill slots, paste into any AI video tool)
+== BIBLE (write once, reuse verbatim) ==
+NAME:{...} FACE:{...} HAIR:{style+hex} OUTFIT:{pieces} PALETTE:{3-5 hex} BUILD:{head:body} SIGNATURE:{scar/ribbon}
+REF SHEET: front/side/3-4 + face close-up + outfit detail, attach every generation
+== SHOT ==
+PROMPT: {NAME},{BIBLE},{action},{camera angle+move},{lighting},{style},16:9,same character as ref
+NEGATIVE: deformed face,changed outfit,new hairstyle,extra fingers,flicker,text
+SEED:{one per scene} TRANSITION: last frame N -> first frame N+1
+== SCENE ==
+location/props/wardrobe pasted verbatim every shot; LoRA/adapter if supported
+== AUDIO ==
+VOICE:{name},lock sample | lines<=8s | lip-sync | music -18dB,SFX -12dB,amb -24dB,duck under dialogue
+== QC ==
+upscale 2x -> 30fps interp -> de-flicker -> anchor check/shot -> H.264 CRF18 1080p mp4
+== FIXES ==
+face drift:ref weight up | outfit:paste bible | voice:relock sample | flicker:new seed+de-flicker | lip mismatch:shorten lines"""
+
+
+def main() -> None:
+    text = FORMULA
+    if not 1 <= len(text) <= 1000:
+        raise ValueError(f"Formula length {len(text)} outside 1..1000")
+    out_dir = "/output"
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+        path = os.path.join(out_dir, "entry.txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    except OSError:
+        out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+        os.makedirs(out_dir, exist_ok=True)
+        path = os.path.join(out_dir, "entry.txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    print(text)
+    print(f"\n[{len(text)} chars -> {path}]", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
